@@ -16,6 +16,7 @@ the device.
 - "Done today" resets a count and keeps the history, with the average, longest
   and shortest interval
 - Yearly repeating countdowns, and counting the start date as day 1
+- Upcoming 100-day marks and anniversaries for counts from a date
 - Reminders after or before a chosen number of days
 - Home screen widgets on iOS and Android that change at midnight
 - English and Korean, light and dark

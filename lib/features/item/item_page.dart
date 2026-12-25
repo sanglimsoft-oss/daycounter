@@ -116,11 +116,42 @@ class ItemPage extends ConsumerWidget {
                 icon: const Icon(Icons.vertical_align_top),
                 label: Text(context.t('Show first on widget', '위젯 맨 앞에 표시')),
               ),
+            if (since) ..._milestones(context, item, today),
             if (since) ..._history(context, controller, item, stats),
           ],
         ),
       ),
     );
+  }
+
+  List<Widget> _milestones(
+    BuildContext context,
+    CounterItem item,
+    CalendarDate today,
+  ) {
+    String name(Milestone m) {
+      final days = m.days;
+      if (days != null) return context.t('Day $days', '$days일');
+      final years = m.years!;
+      return context.t('$years ${years == 1 ? 'year' : 'years'}', '$years주년');
+    }
+
+    return [
+      const SizedBox(height: 24),
+      Text(
+        context.t('Coming up', '다가오는 기념일'),
+        style: Theme.of(context).textTheme.titleMedium,
+      ),
+      for (final m in upcomingMilestones(item, today))
+        ListTile(
+          dense: true,
+          title: Text(name(m)),
+          subtitle: Text(context.formatDate(m.date)),
+          trailing: Text(
+            m.date == today ? 'D-Day' : 'D-${today.daysUntil(m.date)}',
+          ),
+        ),
+    ];
   }
 
   List<Widget> _history(
