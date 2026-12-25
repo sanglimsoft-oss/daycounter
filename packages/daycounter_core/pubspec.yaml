@@ -1,0 +1,12 @@
+name: daycounter_core
+description: Core logic of the SanglimSoft Day Count Widget app.
+version: 0.1.0
+publish_to: none
+repository: https://github.com/sanglimsoft-oss/daycounter
+
+environment:
+  sdk: ^3.5.0
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.0
