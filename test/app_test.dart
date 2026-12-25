@@ -294,4 +294,14 @@ void main() {
     expect(AppStore(prefs).load().items, isEmpty);
     expect(prefs.getString(AppStore.damagedKey), '{broken');
   });
+
+  test('a repeated id keeps the first item and sets the data aside', () async {
+    final text = jsonEncode({
+      'items': [item('a').toJson(), item('a', title: 'Copy').toJson()],
+    });
+    SharedPreferences.setMockInitialValues({AppStore.key: text});
+    final prefs = await SharedPreferences.getInstance();
+    expect(AppStore(prefs).load().items.single.title, 'Filter');
+    expect(prefs.getString(AppStore.damagedKey), text);
+  });
 }

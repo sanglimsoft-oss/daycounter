@@ -90,7 +90,11 @@ class AppController extends Notifier<AppData> {
     if (!ref.mounted) return;
     final data = state;
     final now = ref.read(clockProvider)();
-    final korean = PlatformDispatcher.instance.locale.languageCode == 'ko';
+    // The same choice as the app: the first of its two languages on the device.
+    final language = PlatformDispatcher.instance.locales
+        .map((locale) => locale.languageCode)
+        .firstWhere((code) => code == 'en' || code == 'ko', orElse: () => 'en');
+    final korean = language == 'ko';
     final widget = ref.read(homeWidgetProvider);
     final reminders = ref.read(remindersProvider);
     try {

@@ -40,6 +40,8 @@ class _ReminderSettingsState extends ConsumerState<ReminderSettings> {
 
   Future<void> _request() async {
     final messenger = ScaffoldMessenger.of(context);
+    // `ref` is gone if the page closes while the system dialog is up.
+    final controller = ref.read(appProvider.notifier);
     final hint = context.t(
       'Allow notifications for this app in the system settings.',
       '시스템 설정에서 이 앱의 알림을 허용하세요.',
@@ -48,7 +50,7 @@ class _ReminderSettingsState extends ConsumerState<ReminderSettings> {
       final allowed = await ref.read(remindersProvider).requestPermission();
       if (mounted) setState(() => _allowed = allowed);
       if (!allowed) messenger.showSnackBar(SnackBar(content: Text(hint)));
-      if (allowed) await ref.read(appProvider.notifier).sync();
+      if (allowed) await controller.sync();
     } catch (error) {
       debugPrint('notification permission failed: $error');
     }

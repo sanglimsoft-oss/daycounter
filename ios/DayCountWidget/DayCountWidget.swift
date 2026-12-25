@@ -22,7 +22,10 @@ struct DayCountRow {
     let caption: String
 }
 
-private let korean = Locale.preferredLanguages.first?.hasPrefix("ko") ?? false
+// The same choice as the app: the first of its two languages on the device.
+private let korean =
+    Locale.preferredLanguages.first { $0.hasPrefix("en") || $0.hasPrefix("ko") }?
+    .hasPrefix("ko") ?? false
 
 private func t(_ en: String, _ ko: String) -> String { korean ? ko : en }
 

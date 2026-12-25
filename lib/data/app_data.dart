@@ -47,9 +47,16 @@ class AppStore {
     try {
       final json = jsonDecode(text) as Map<String, Object?>;
       final items = <CounterItem>[];
+      final ids = <String>{};
       for (final entry in json['items']! as List<Object?>) {
         try {
-          items.add(CounterItem.fromJson(entry));
+          final item = CounterItem.fromJson(entry);
+          // The list is keyed by id, so a repeated one cannot be shown.
+          if (ids.add(item.id)) {
+            items.add(item);
+          } else {
+            damaged = true;
+          }
         } on FormatException {
           damaged = true;
         }

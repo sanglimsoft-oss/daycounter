@@ -47,6 +47,7 @@ class _EditPageState extends ConsumerState<EditPage> {
     final reminders = ref.read(remindersProvider);
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
+    final route = ModalRoute.of(context);
     final denied = context.t(
       'Saved. Allow notifications in the system settings to get reminders.',
       '저장했습니다. 알림을 받으려면 시스템 설정에서 알림을 허용하세요.',
@@ -77,7 +78,8 @@ class _EditPageState extends ConsumerState<EditPage> {
     }
     await (old == null ? controller.add(item) : controller.replace(item));
     if (refused) messenger.showSnackBar(SnackBar(content: Text(denied)));
-    navigator.pop();
+    // The user may have gone back already; do not pop the page underneath.
+    if (route?.isCurrent ?? false) navigator.pop();
   }
 
   void _setKind(CounterKind kind) {
