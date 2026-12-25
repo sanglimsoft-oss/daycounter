@@ -1,6 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
+import 'data/app_data.dart';
+import 'state.dart';
 
-void main() => runApp(const ProviderScope(child: App()));
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final store = AppStore(await SharedPreferences.getInstance());
+  runApp(
+    ProviderScope(
+      overrides: [storeProvider.overrideWithValue(store)],
+      child: const App(),
+    ),
+  );
+}

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="day_count_background">#FF1D2024</color>
+    <color name="day_count_text">#FFE2E2E6</color>
+    <color name="day_count_secondary">#FFA9ADB3</color>
+</resources>

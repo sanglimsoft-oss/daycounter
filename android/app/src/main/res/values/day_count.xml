@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="day_count_background">#FFF7F9FB</color>
+    <color name="day_count_text">#FF1A1C1E</color>
+    <color name="day_count_secondary">#FF5C6166</color>
+
+    <string name="day_count_description">Days since or until your items</string>
+    <string name="day_count_empty">Add an item in the app</string>
+    <string name="day_count_open">Open the app to refresh</string>
+    <string name="day_count_today">D-Day</string>
+    <plurals name="day_count_days">
+        <item quantity="one">day</item>
+        <item quantity="other">days</item>
+    </plurals>
+    <plurals name="day_count_to_start">
+        <item quantity="one">day to start</item>
+        <item quantity="other">days to start</item>
+    </plurals>
+    <plurals name="day_count_left">
+        <item quantity="one">day left</item>
+        <item quantity="other">days left</item>
+    </plurals>
+    <plurals name="day_count_ago">
+        <item quantity="one">day ago</item>
+        <item quantity="other">days ago</item>
+    </plurals>
+</resources>
