@@ -1,6 +1,7 @@
 import 'package:daycounter_core/daycounter_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sanglimsoft_design/sanglimsoft_design.dart';
 
 import '../../core/l10n.dart';
 import '../../state.dart';
@@ -27,6 +28,10 @@ class ItemPage extends ConsumerWidget {
     final since = item.kind == CounterKind.since;
     final alarm = data.remindersEnabled ? nextAlarm(item, today) : null;
     final stats = HistoryStats.of(item.history);
+    // Null once it was already done today.
+    final done = since && item.date.isBefore(today)
+        ? () => _reset(context, controller, item, today)
+        : null;
     return Scaffold(
       appBar: AppBar(
         title: Text(item.title, overflow: TextOverflow.ellipsis),
@@ -45,6 +50,17 @@ class ItemPage extends ConsumerWidget {
           ),
         ],
       ),
+      bottomNavigationBar: since
+          ? ActionDock(
+              action: ActionDot(
+                icon: Icons.check,
+                tooltip: context.t('Done today', '오늘 했음'),
+                onPressed: done,
+              ),
+              title: context.t('Done today', '오늘 했음'),
+              onTap: done,
+            )
+          : null,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
@@ -56,21 +72,13 @@ class ItemPage extends ConsumerWidget {
               textAlign: TextAlign.center,
               style: theme.textTheme.titleLarge,
             ),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                '${number.abs()}',
-                style: theme.textTheme.displayLarge?.copyWith(
-                  fontSize: 96,
-                  fontWeight: FontWeight.w700,
-                  color: Color(item.color),
-                ),
+            HeroNumber(
+              '${number.abs()}',
+              caption: countCaption(
+                item.kind,
+                number,
+                korean: context.isKorean,
               ),
-            ),
-            Text(
-              countCaption(item.kind, number, korean: context.isKorean),
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
             Text(
@@ -95,13 +103,6 @@ class ItemPage extends ConsumerWidget {
               ),
             const SizedBox(height: 24),
             if (since) ...[
-              FilledButton.icon(
-                onPressed: item.date.isBefore(today)
-                    ? () => _reset(context, controller, item, today)
-                    : null,
-                icon: const Icon(Icons.check),
-                label: Text(context.t('Done today', '오늘 했음')),
-              ),
               TextButton(
                 onPressed: item.date.isBefore(today)
                     ? () => _resetOn(context, controller, item, today)

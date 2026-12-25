@@ -1,6 +1,7 @@
 import 'package:daycounter_core/daycounter_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sanglimsoft_design/sanglimsoft_design.dart';
 
 import '../../core/app_info.dart';
 import '../../core/l10n.dart';
@@ -17,6 +18,7 @@ class HomePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final items = ref.watch(appProvider).items;
     final today = ref.watch(todayProvider);
+    final add = context.t('Add', '추가');
     return Scaffold(
       appBar: AppBar(
         title: Text(context.t(AppInfo.nameEn, AppInfo.nameKo)),
@@ -28,16 +30,26 @@ class HomePage extends ConsumerWidget {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _push(context, const EditPage()),
-        icon: const Icon(Icons.add),
-        label: Text(context.t('Add', '추가')),
+      bottomNavigationBar: ActionDock(
+        action: ActionDot(
+          icon: Icons.add,
+          tooltip: add,
+          onPressed: () => _push(context, const EditPage()),
+        ),
+        title: add,
+        onTap: () => _push(context, const EditPage()),
       ),
       body: SafeArea(
+        bottom: false,
         child: items.isEmpty
             ? const _Empty()
             : ReorderableListView.builder(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+                padding: const EdgeInsets.fromLTRB(
+                  SlGap.m,
+                  SlGap.s,
+                  SlGap.m,
+                  0,
+                ),
                 buildDefaultDragHandles: false,
                 itemCount: items.length,
                 onReorderItem: ref.read(appProvider.notifier).move,
@@ -46,8 +58,9 @@ class HomePage extends ConsumerWidget {
                       key: ValueKey(items[index].id),
                       index: index,
                       child: Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: _ItemCard(items[index], today),
+                        padding: const EdgeInsets.only(bottom: SlGap.s),
+                        // The first item is the one the widget leads with.
+                        child: _ItemCard(items[index], today, lead: index == 0),
                       ),
                     ),
               ),
@@ -67,21 +80,15 @@ class _Empty extends StatelessWidget {
     final theme = Theme.of(context);
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.all(SlGap.xl),
         child: Column(
           children: [
-            Icon(
-              Icons.event_repeat_outlined,
-              size: 48,
-              color: theme.colorScheme.outline,
-            ),
-            const SizedBox(height: 16),
             Text(
               context.t('Nothing counted yet', '아직 항목이 없습니다'),
               style: theme.textTheme.titleMedium,
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: SlGap.s),
             Text(
               context.t(
                 'Add something to see the days since you last did it, or the '
@@ -99,70 +106,80 @@ class _Empty extends StatelessWidget {
 }
 
 class _ItemCard extends StatelessWidget {
-  const _ItemCard(this.item, this.today);
+  const _ItemCard(this.item, this.today, {required this.lead});
 
   final CounterItem item;
   final CalendarDate today;
+
+  /// Shows the number large and centered.
+  final bool lead;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final number = countDays(item, today);
-    final color = Color(item.color);
+    final caption = countCaption(item.kind, number, korean: context.isKorean);
+    final icon = Icon(iconFor(item.icon), color: Color(item.color));
+    final align = lead ? TextAlign.center : TextAlign.start;
+    final title = Text(
+      item.title,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      textAlign: align,
+      style: theme.textTheme.titleMedium,
+    );
+    final date = Text(
+      context.formatDate(effectiveDate(item, today)),
+      textAlign: align,
+      style: theme.textTheme.bodySmall?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+      ),
+    );
     return Card(
-      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => _push(context, ItemPage(item.id)),
         child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Icon(iconFor(item.icon), color: color),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          padding: const EdgeInsets.all(SlGap.m),
+          child: lead
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
-                      item.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      context.formatDate(effectiveDate(item, today)),
-                      style: theme.textTheme.bodySmall,
-                    ),
+                    icon,
+                    const SizedBox(height: SlGap.xs),
+                    title,
+                    HeroNumber('${number.abs()}', caption: caption),
+                    date,
                   ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 120),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                )
+              : Row(
                   children: [
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        '${number.abs()}',
-                        style: theme.textTheme.displaySmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: color,
+                    SizedBox(
+                      width: 88,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          '${number.abs()}',
+                          style: theme.textTheme.displaySmall?.copyWith(
+                            fontWeight: FontWeight.w200,
+                          ),
                         ),
                       ),
                     ),
-                    Text(
-                      countCaption(item.kind, number, korean: context.isKorean),
-                      textAlign: TextAlign.end,
-                      style: theme.textTheme.labelMedium,
+                    const SizedBox(width: SlGap.s),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          title,
+                          Text(caption, style: theme.textTheme.labelMedium),
+                          date,
+                        ],
+                      ),
                     ),
+                    const SizedBox(width: SlGap.s),
+                    icon,
                   ],
                 ),
-              ),
-            ],
-          ),
         ),
       ),
     );
