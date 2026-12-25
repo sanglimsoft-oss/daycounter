@@ -6,6 +6,10 @@ See at a glance how many days it has been since you last did something, or how
 many are left until a date. No ads, no account, no network: everything stays on
 the device.
 
+| Counters | History | Editing |
+|---|---|---|
+| <img src="docs/home.png" width="240" alt="Days since and days left for each item"> | <img src="docs/item.png" width="240" alt="One item with its intervals and history"> | <img src="docs/edit.png" width="240" alt="Editing the name, date, reminders, icon and color"> |
+
 ## Features
 
 - Items with a name, icon and color, counting up from a date or down to one

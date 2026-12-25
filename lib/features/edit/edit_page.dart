@@ -237,6 +237,9 @@ class _EditPageState extends ConsumerState<EditPage> {
                         backgroundColor: _icon == entry.key
                             ? theme.colorScheme.secondaryContainer
                             : null,
+                        foregroundColor: _icon == entry.key
+                            ? theme.colorScheme.onSecondaryContainer
+                            : null,
                       ),
                       icon: Icon(entry.value),
                       onPressed: () => setState(() => _icon = entry.key),
