@@ -89,7 +89,8 @@ class SystemReminders implements Reminders {
 class SystemHomeScreenWidget implements HomeScreenWidget {
   static const appGroup = 'group.app.daycounter';
   static const iosKind = 'DayCountWidget';
-  static const androidProvider = 'DayCountWidgetProvider';
+  // applicationId 와 코드 패키지가 달라 전체 클래스명으로 지정한다.
+  static const androidProvider = 'app.daycounter.DayCountWidgetProvider';
   static const dataKey = 'payload';
 
   @override
@@ -98,7 +99,7 @@ class SystemHomeScreenWidget implements HomeScreenWidget {
     await HomeWidget.saveWidgetData<String>(dataKey, payload);
     await HomeWidget.updateWidget(
       iOSName: iosKind,
-      androidName: androidProvider,
+      qualifiedAndroidName: androidProvider,
     );
   }
 
@@ -109,5 +110,5 @@ class SystemHomeScreenWidget implements HomeScreenWidget {
 
   @override
   Future<void> pin() =>
-      HomeWidget.requestPinWidget(androidName: androidProvider);
+      HomeWidget.requestPinWidget(qualifiedAndroidName: androidProvider);
 }
